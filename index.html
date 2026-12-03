@@ -34,7 +34,7 @@ h1{left:0;right:0;top:134px;text-align:center;font-size:30px;font-weight:600;let
 .btn{left:70px;top:416px;width:276px;height:43px;border:0;border-radius:22px;background:var(--ink);color:#fff;font:600 14px Poppins,sans-serif;cursor:pointer;transition:transform .2s,background .2s}
 .btn:hover{background:#34353b}.btn:active{transform:scale(.97)}
 :focus-visible{outline:2px solid var(--vio);outline-offset:3px}
-.intro{position:absolute;inset:0;background:var(--vio);z-index:5;pointer-events:none;overflow:hidden;transition:opacity .7s ease}
+.intro{position:absolute;inset:0;background:var(--vio);z-index:5;pointer-events:none;overflow:hidden;transition:opacity .4s ease}
 .intro.off{opacity:0}
 .dots,.dot,.star{position:absolute;left:50%;top:50%}
 .dot{width:calc(44px*var(--s));height:calc(44px*var(--s));margin:calc(-22px*var(--s));border-radius:50%;background:#fff;transform:scale(0)}
@@ -207,7 +207,7 @@ function setMode(){
  if(m=='hovE')A({lean:10,tilt:-5,lx:.3+g*.2,ly:.2,smile:.8,ylen:75});
  else if(m=='email')A({lean:48+19*r,tilt:-18,lx:.3+.7*r+g*.2,ly:.35,smile:0,ylen:130,bly:-10,yang:-12,bend:18});
  else if(m=='pass')A({lean:16,tilt:-12,lx:.62+g*.2,ly:.55,smile:.2,ylen:100,bend:6,bar:1});
- else if(m=='typeP')A({lean:26+8*r,tilt:-10,lx:.55+.4*r,ly:.55,smile:.15,ylen:104,bend:10,bar:1,blid:Math.sin(EL*2.4)>.2?.85:0});
+ else if(m=='typeP')A({lean:20+6*r,tilt:-10,lx:.55+.4*r,ly:.55,smile:.15,ylen:104,bend:8,bar:1,blid:Math.sin(EL*2.4)>.2?.85:0});
  else if(m=='reveal')A({lean:-2,tilt:-1,lx:-.5,ly:.05,smile:-1,ylen:52,bdy:62,shy:1,ycov:1,plid:.35,blid:.5,olid:.2});
  else if(m=='cta')A({lean:8,tilt:-3,lx:.5+g*.2,ly:.7,ylen:45});
  else if(m=='error')A({lean:-22,tilt:-5,lx:.25,ly:-.42,smile:-1,ylen:42,bend:-18,wav:1,yang:-16,crouch:74,prot:-6,plid:.12,blid:.5,olid:.15});
@@ -235,7 +235,7 @@ const b=$('go2');b.onpointerenter=()=>{hover=true;upd()};b.onpointerleave=()=>{h
 function loginSuccess(){
  ok=true;err_(false);upd();
  let n=0;const h=setInterval(()=>{S.hop.v=-72;T('smile',1);if(++n>2)clearInterval(h)},380);
- setTimeout(()=>{card.classList.add('out');$('dash').classList.add('in')},800);
+ setTimeout(()=>{card.classList.add('out');$('dash').classList.add('in')},420);
 }
 function submit(){
  if(ok)return;document.activeElement&&document.activeElement.blur();
@@ -358,9 +358,9 @@ function intro(){
  setTimeout(()=>{
   $('dots').style.opacity=0;
   $('star').animate([{opacity:0,transform:'scale(.3) rotate(-90deg)'},{opacity:1,transform:'scale(1) rotate(0)'}],{duration:420,fill:'forwards',easing:'cubic-bezier(.3,1.5,.5,1)'});
- },1620);
+ },1740);
  setTimeout(()=>{document.body.classList.add('go');card.style.transition='transform .65s cubic-bezier(.3,.05,.15,1)';card.style.transform=`scale(${u})`;$('intro').classList.add('off');
-  card.addEventListener('transitionend',e=>{if(e.propertyName=='transform'){card.style.transform='';card.style.transition=''}},{once:true});setTimeout(()=>t0=performance.now()+100,300)},1980);
+  card.addEventListener('transitionend',e=>{if(e.propertyName=='transform'){card.style.transform='';card.style.transition=''}},{once:true});setTimeout(()=>t0=performance.now()+100,300)},1940);
 }
 /* ---- auto-playing demo: reproduces the reference video on load ----
    A cursor moves in, types the email + password, hits login (worried error),
