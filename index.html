@@ -41,6 +41,8 @@ h1{left:0;right:0;top:134px;text-align:center;font-size:30px;font-weight:600;let
 .star{width:calc(108px*var(--s));height:calc(108px*var(--s));margin:calc(-54px*var(--s));opacity:0}
 .chip{position:absolute;left:0;top:44px;height:20px;padding:0 8px;border-radius:5px;background:#efeff1;font-size:10px;line-height:20px;color:#55565c;cursor:pointer;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1);z-index:3;box-shadow:0 2px 6px #0001}
 .chip.show{opacity:1;transform:none;pointer-events:auto}
+#cur{position:absolute;left:0;top:0;width:26px;height:26px;z-index:7;pointer-events:none;opacity:0;transition:transform .55s cubic-bezier(.45,.05,.25,1),opacity .3s ease;will-change:transform;filter:drop-shadow(0 1px 2px #0005)}
+#curg{transform-origin:6px 3px}
 .sl{opacity:0;stroke:#1c1d21;stroke-width:1.6;transition:opacity .2s}.eye.on .sl{opacity:1}
 .cb{cursor:pointer;user-select:none}.cb svg{transition:opacity .15s}.cb.off svg{opacity:0}
 .row span:last-child{cursor:pointer}.row span:last-child:hover{color:#1c1d21}
@@ -131,7 +133,9 @@ h1{left:0;right:0;top:134px;text-align:center;font-size:30px;font-weight:600;let
  <button class="btn" id="go2" type="button">Log In</button>
  <button class="btn2" id="gg" type="button"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Log in with Google</button>
  <p class="foot">Don't have an account? <b id="su">Sign Up</b></p>
-</div></div>
+</div>
+<svg id="cur" viewBox="0 0 24 24" aria-hidden="true"><g id="curg"><path d="M6 3v14.2l3.7-3.3 2.3 5.3 2.3-1-2.3-5.2h5z" fill="#1c1d21" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></g></svg>
+</div>
 <div class="dash" id="dash"><div class="dashcard">
  <div class="sb">
   <svg class="star" viewBox="0 0 36 36"><path d="M18 0c3.7 0 6.7 8 6.7 18s-3 18-6.7 18-6.7-8-6.7-18S14.3 0 18 0Z" fill="#fff"/><path d="M0 19.5c0-3.2 8-5.8 18-5.8s18 2.6 18 5.8-8 5.8-18 5.8S0 22.7 0 19.5Z" fill="#fff"/></svg>
@@ -213,7 +217,7 @@ function setMode(){
 }
 function upd(){const a=document.activeElement,rev=pw.type=='text',eNow=err&&performance.now()-errAt>260;
  mode=ok?'ok':a==em?'email':rev?'reveal':a==pw?(pw.value?'typeP':'pass'):eNow?'error':hf=='p'?'pass':hf=='e'?'hovE':hover?'cta':'idle';setMode();
- $('ce').classList.toggle('show',a==em&&!em.value);$('cp').classList.toggle('show',a==pw&&!pw.value&&!rev)}
+ $('ce').classList.toggle('show',a==em&&em.value.length<14&&'anna@gmail.com'.startsWith(em.value));$('cp').classList.toggle('show',a==pw&&!rev&&pw.value.length<12&&'771705664888'.startsWith(pw.value))}
 addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();lastMove=performance.now();txr=cl((e.clientX-(r.left+r.width*.33))/(320*SC));tyr=cl((e.clientY-(r.top+r.height*.7))/(240*SC))});
 const fld=(id,k)=>{$(id).onpointerenter=()=>{hf=k;upd()};$(id).onpointerleave=()=>{hf=null;upd()}};fld('fe','e');fld('fp','p');
 const lab=()=>{fe.classList.toggle('up',!!em.value||document.activeElement==em);fp.classList.toggle('up',!!pw.value||document.activeElement==pw)};
@@ -231,7 +235,7 @@ const b=$('go2');b.onpointerenter=()=>{hover=true;upd()};b.onpointerleave=()=>{h
 function loginSuccess(){
  ok=true;err_(false);upd();
  let n=0;const h=setInterval(()=>{S.hop.v=-72;T('smile',1);if(++n>2)clearInterval(h)},380);
- setTimeout(()=>{card.classList.add('out');$('dash').classList.add('in')},1000);
+ setTimeout(()=>{card.classList.add('out');$('dash').classList.add('in')},800);
 }
 function submit(){
  if(ok)return;document.activeElement&&document.activeElement.blur();
@@ -358,5 +362,40 @@ function intro(){
  setTimeout(()=>{document.body.classList.add('go');card.style.transition='transform .65s cubic-bezier(.3,.05,.15,1)';card.style.transform=`scale(${u})`;$('intro').classList.add('off');
   card.addEventListener('transitionend',e=>{if(e.propertyName=='transform'){card.style.transform='';card.style.transition=''}},{once:true});setTimeout(()=>t0=performance.now()+100,300)},1980);
 }
+/* ---- auto-playing demo: reproduces the reference video on load ----
+   A cursor moves in, types the email + password, hits login (worried error),
+   reveals/peeks, hides, logs in and cross-fades to the dashboard — on the
+   video's timeline. Any real interaction cancels it and hands over control. */
+const cur=$('cur'),curg=$('curg');
+let demoTimers=[],demoOn=false;
+const dT=(f,ms)=>{const id=setTimeout(()=>{if(demoOn)f()},ms);demoTimers.push(id)};
+const curTo=(x,y)=>cur.style.transform=`translate(${x-6}px,${y-3}px)`;
+const curClick=()=>curg.animate([{transform:'scale(1)'},{transform:'scale(.72)'},{transform:'scale(1)'}],{duration:210,easing:'ease-out'});
+function localCenter(el){const r=el.getBoundingClientRect(),c=card.getBoundingClientRect();return [(r.left+r.width/2-c.left)/SC,(r.top+r.height/2-c.top)/SC]}
+function typeInto(el,text,per){let i=0;const step=()=>{if(!demoOn)return;el.value=text.slice(0,++i);el.dispatchEvent(new Event('input'));if(i<text.length)dT(step,per)};dT(step,per)}
+function cancelDemo(){if(!demoOn)return;demoOn=false;demoTimers.forEach(clearTimeout);demoTimers=[];cur.style.opacity=0}
+['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,cancelDemo,{passive:true}));
+function startDemo(){
+ cancelDemo();demoOn=true;
+ ok=false;attempts=0;err_(false);fill(em,'');fill(pw,'');pw.type='password';$('eye').classList.remove('on');
+ $('dash').classList.remove('in');card.classList.remove('out');fe.classList.remove('up','focus');fp.classList.remove('up','focus');upd();
+ cur.style.opacity=0;curTo(285,455);
+ dT(()=>{cur.style.opacity=1;curTo(285,455)},4900);
+ dT(()=>{const[x,y]=localCenter(em);curTo(x-30,y-46)},5750);
+ dT(()=>{const[x,y]=localCenter(em);curTo(x,y);em.focus()},6500);
+ dT(()=>typeInto(em,'anna@gmail.com',135),6800);
+ dT(()=>{const[x,y]=localCenter(pw);curTo(x,y);pw.focus()},9100);
+ dT(()=>typeInto(pw,'771705664888',115),9400);
+ dT(()=>{const[x,y]=localCenter($('go2'));curTo(x,y)},10900);
+ dT(()=>{curClick();submit()},11200);
+ dT(()=>{const[x,y]=localCenter($('eye'));curTo(x+4,y)},12600);
+ dT(()=>{curClick();$('eye').click()},12950);
+ dT(()=>{curClick();$('eye').click()},15950);
+ dT(()=>{const[x,y]=localCenter($('go2'));curTo(x,y)},16200);
+ dT(()=>{curClick();submit()},16500);
+ dT(()=>{cur.style.opacity=0},17200);
+}
+$('logout').onclick=()=>startDemo();
+startDemo();
 if(RM)document.body.classList.add('go');else document.fonts.ready.then(intro);
 </script></body></html>
