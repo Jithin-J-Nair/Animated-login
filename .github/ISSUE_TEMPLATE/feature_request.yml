@@ -1,0 +1,40 @@
+name: Feature request
+description: Propose one change to the recording or the docs.
+title: "feat: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open or claim an issue before you start a non-trivial pull request. One request per issue. Do not include secrets, credentials, or personal data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or unclear, and who it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The change you want, and why this shape of it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other approaches you considered.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and did not find this request.
+          required: true
+        - label: This request adds no dependency unless we discuss it here first.
+          required: true
+        - label: This request contains no secrets, credentials, or personal data.
+          required: true

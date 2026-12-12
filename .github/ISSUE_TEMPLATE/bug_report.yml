@@ -1,0 +1,41 @@
+name: Bug report
+description: Report something wrong in the recording or the docs.
+title: "fix: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. For a security issue, use **Report a vulnerability** on the Security tab. Do not include secrets, credentials, or personal data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How to see it again. If it is in the recording, include the approximate timestamp.
+      placeholder: |
+        1. Open original-b1e2856fed85bfb1db934e7f4802cad5.mp4
+        2. Go to ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and the player or browser you used.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and did not find this report.
+          required: true
+        - label: This report contains no secrets, credentials, or personal data.
+          required: true
