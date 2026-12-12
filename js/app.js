@@ -37,7 +37,9 @@
   function fail() {
     clearTimeout(sadTimer);
     sadSince = performance.now();
-    scene.set({ sad: true, loading: false, joy: false }); scene.jolt();
+    /* Drop banana bend immediately so the body snaps to the sad slab (client + server fails). */
+    scene.setBend(0); scene.setLean(0);
+    scene.set({ sad: true, loading: false, joy: false, field: false }); scene.jolt();
     if (navigator.vibrate && !hoverPointer) navigator.vibrate([30, 40, 30]);
     sadTimer = setTimeout(forceClear, SAD_MAX_MS);
   }

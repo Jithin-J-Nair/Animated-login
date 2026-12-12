@@ -227,6 +227,7 @@
       S.sad.t = state.sad ? 1 : 0;
       S.shy.t = state.shy && !state.sad ? 1 : 0;
       S.joy.t = state.joy ? 1 : 0;
+      if (state.sad || state.shy || state.joy) S.bend.t = 0;
       if (reduced) for (var k in S) S[k].snap();
     }
 
@@ -240,26 +241,28 @@
         gx = lerp(gx, 0.5, joy); gy = lerp(gy, -0.7, joy);
         return { x: gx, y: gy };
       }
-      var bend = clamp(S.bend.x, 0, 1.35);
-      /* Email banana: strong head fold, base shifted left so the arc stays inside the panel. */
-      var leanE = lean + 0.82 * bend;
-      var curve = clamp((Math.abs(leanE) - 0.35) / 0.45, 0, 1);
+      /* Never keep the email banana bend while sad/shy — that left the body hooked after a failed login. */
+      var bend = (sad > 0.08 || shy > 0.08) ? 0 : clamp(S.bend.x, 0, 1.35);
+      /* Email banana leans RIGHT toward the form. Sad uses the measured mild Z. */
+      var leanE = lean + 0.75 * bend;
+      var curve = clamp((Math.abs(leanE) - 0.4) / 0.4, 0, 1);
       var leanF = Math.min(1, Math.abs(lean) / 0.3);
-      var sadK = Math.min(sad, 1.2);
+      var sadK = Math.min(sad, 1.1);
       var bn = Math.min(bend, 1);
       var P = {
-        x0: 270 - 70 * bn, w: 220,
-        H: 477 * (1 - 0.05 * bn),
+        x0: 270 - 55 * bn, w: 220,
+        H: 477 * (1 - 0.04 * bn),
         topR: 0,
-        dx: 175 * leanE,
+        /* slight right bias when sad so the silhouette stays a parallelogram, not a left slash */
+        dx: 160 * leanE + 28 * sadK,
         c: curve,
-        m: -95 * sadK,
-        mt: -18 * sadK,
-        kk: sadK > 0.08 ? 0.40 : 0,
-        tau: (8 * sadK) * DEG
+        m: -54 * sadK,
+        mt: -20 * sadK,
+        kk: sadK > 0.08 ? 0.42 : 0,
+        tau: (10 * sadK) * DEG
       };
-      var B = { x0: 428 - 40 * bn, w: 135, H: 337 * lerp(1, 0.72, Math.min(sad, 1)), topR: 0, dx: 110 * (lean + 0.48 * bn), c: curve * 0.65 + 0.2 * leanF, m: 0, tau: 0 };
-      var Y = { x0: 528 - 40 * bn, w: 155, H: 250, topR: 77.5, dx: 100 * (lean + 0.4 * bn), c: clamp(0.5 * leanF + 0.4 * curve, 0, 1), m: 0, tau: 0 };
+      var B = { x0: 428 - 30 * bn, w: 135, H: 337 * lerp(1, 0.75, Math.min(sad, 1)), topR: 0, dx: 110 * (lean + 0.45 * bn) + 12 * sadK, c: curve * 0.6 + 0.2 * leanF, m: 0, tau: 0 };
+      var Y = { x0: 528 - 36 * bn, w: 155, H: 250, topR: 77.5, dx: 95 * (lean + 0.38 * bn) + 10 * sadK, c: clamp(0.5 * leanF + 0.35 * curve, 0, 1), m: 0, tau: 0 };
       return { turn: turn, shy: shy, sad: sad, joy: joy, look: look, P: P, B: B, Y: Y };
     }
 

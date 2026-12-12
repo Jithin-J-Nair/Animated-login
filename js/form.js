@@ -92,7 +92,13 @@
       touched.email = touched.password = true;
       formErr.textContent = '';
       var okE = check('email'), okP = check('password');
-      if (!okE || !okP) { (okE ? pw : email).focus(); emit('fail', { reason: 'client' }); return; }
+      if (!okE || !okP) {
+        /* Blur first so field-focus cannot fight the sad pose; then refocus the bad field after a beat. */
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        emit('fail', { reason: 'client' });
+        setTimeout(function () { (okE ? pw : email).focus({ preventScroll: true }); }, 3200);
+        return;
+      }
       busy = true; setBtn('loading'); emit('loading', {});
       var minSpin = new Promise(function (r) { setTimeout(r, LOGIN_LATENCY_MS === 0 ? 0 : 650); });   // spinner never flashes: the reaction needs a beat
       var attempt = authenticate(email.value.trim(), pw.value).catch(function () { return { ok: false, message: 'Could not reach the server. Try again.' }; });
