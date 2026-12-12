@@ -120,8 +120,9 @@ function setMode(){
  for(const n in o)T(n,o[n]);
  T('ph',m=='email'||m=='pass'||m=='typeP'?1.06:1); /* purple stretches a little taller while watching the fields */
 }
-function upd(){const a=document.activeElement,rev=pw.type=='text',eNow=err&&performance.now()-errAt>260;
- mode=ok?'ok':a==em?'email':rev?'reveal':a==pw?(pw.value?'typeP':'pass'):eNow?'error':hf=='p'?'pass':hf=='e'?'hovE':hover?'cta':'idle';setMode();
+function upd(){const a=document.activeElement,rev=pw.type=='text';
+ /* error wins as soon as login fails (do not fall back to idle smile for 260ms) */
+ mode=ok?'ok':a==em?'email':rev?'reveal':a==pw?(pw.value?'typeP':'pass'):err?'error':hf=='p'?'pass':hf=='e'?'hovE':hover?'cta':'idle';setMode();
  $('ce').classList.toggle('show',a==em&&em.value.length<14&&'anna@gmail.com'.startsWith(em.value));$('cp').classList.remove('show')}
 addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();lastMove=performance.now();txr=cl((e.clientX-(r.left+r.width*.33))/(320*SC));tyr=cl((e.clientY-(r.top+r.height*.7))/(240*SC))});
 const fld=(id,k)=>{$(id).onpointerenter=()=>{hf=k;upd()};$(id).onpointerleave=()=>{hf=null;upd()}};fld('fe','e');fld('fp','p');
@@ -145,7 +146,12 @@ function submit(){
  if(ok)return;document.activeElement&&document.activeElement.blur();
  const valid=/\S+@\S+\.\S+/.test(em.value)&&pw.value.length>0;
  attempts++;
- if(!valid||attempts===1){err_(true);fp.classList.add('up');upd();return}
+ if(!valid||attempts===1){
+  err_(true);fp.classList.add('up');
+  /* snap the worried face immediately so springs do not linger on a smile */
+  mode='error';SET('smile',-1);SET('lean',8);SET('bend',14);SET('wav',1);SET('yang',12);
+  setMode();upd();return;
+ }
  loginSuccess();
 }
 b.onclick=submit;[em,pw].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')submit()});
