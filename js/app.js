@@ -6,7 +6,7 @@
   var scene = Scene.create(svg, { reduced: reduced });
   var hoverPointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var sadTimer = 0, sadSince = 0, surged = false, focusedEl = null;
-  var SAD_HOLD_MS = 3200, SAD_MAX_MS = 6500;   // failure pose is always visible for 3.2 s, then clears on the next edit or after 6.5 s
+  var SAD_HOLD_MS = 4000, SAD_MAX_MS = 8000;   // hold sad until the next edit (min 4s), clear by 8s at latest
 
   // ---- test hooks ----
   if (params.has('freeze')) { scene.freeze(Number(params.get('freeze'))); window.__scene = scene; return wire(true); }

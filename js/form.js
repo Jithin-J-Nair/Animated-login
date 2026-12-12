@@ -93,10 +93,9 @@
       formErr.textContent = '';
       var okE = check('email'), okP = check('password');
       if (!okE || !okP) {
-        /* Blur first so field-focus cannot fight the sad pose; then refocus the bad field after a beat. */
+        /* Blur so field-focus cannot fight the sad pose. Do NOT auto-refocus — the video holds sad until the next user action. */
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         emit('fail', { reason: 'client' });
-        setTimeout(function () { (okE ? pw : email).focus({ preventScroll: true }); }, 3200);
         return;
       }
       busy = true; setBtn('loading'); emit('loading', {});
