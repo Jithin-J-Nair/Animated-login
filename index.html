@@ -61,7 +61,7 @@ h1{left:0;right:0;top:134px;text-align:center;font-size:30px;font-weight:600;let
  <g id="gb"><path id="bv" fill="#1c1d21"/>
   <g fill="#fff"><circle id="be1" r="8.5"/><circle id="be2" r="8.5"/></g><g fill="#1c1d21"><ellipse id="bp1" rx="4" ry="4"/><ellipse id="bp2" rx="4" ry="4"/></g>
   <g id="ba" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path id="ba1"/><path id="ba2"/></g></g>
- <g id="gy"><path id="yb" fill="#e1d312"/><ellipse id="ye" rx="4" ry="4" fill="#1c1d21"/><path id="ya" stroke="#1c1d21" stroke-width="3" stroke-linecap="round" fill="none"/><path id="yl" stroke="#1c1d21" stroke-width="6" fill="none"/></g>
+ <g id="gy"><path id="yb" fill="#e1d312"/><ellipse id="ye" rx="4" ry="4" fill="#1c1d21"/><path id="ya" stroke="#1c1d21" stroke-width="3" stroke-linecap="round" fill="none"/><path id="yl" stroke="#1c1d21" stroke-width="8" stroke-linecap="round" fill="none"/></g>
  <rect id="bean" width="78" height="40" rx="20" fill="#f27b37" opacity="0"/><g id="go"><path d="M91 546A126 126 0 0 1 343 546Z" fill="#f27b37"/><ellipse id="oe1" rx="6" ry="6" fill="#1c1d21"/><ellipse id="oe2" rx="6" ry="6" fill="#1c1d21"/><g id="oa" stroke="#1c1d21" stroke-width="4" stroke-linecap="round" fill="none"><path id="oa1"/><path id="oa2"/></g><path id="om" fill="#1c1d21" stroke="#1c1d21" stroke-width="3" stroke-linejoin="round"/></g>
 </svg>
 <div class="panel">
@@ -86,7 +86,7 @@ const S={};const sp=(n,x,k=130,z=.78)=>S[n]={x,v:0,t:x,k,z};
 ['lean','tilt','ly','shy','ylen','hop','bulge','kick','bend','wav','bdy','blid','plid','olid','prot','bb','yang','bar','ycov','crouch','bly'].forEach(n=>sp(n,0));
 sp('po',1);sp('oo',1); /* entrance visibility gates (purple / orange) */
 sp('ob',0,210,.42); /* orange squash-bounce, bouncy */
-sp('lx',0,75,.9);S.ly.k=75;S.ly.z=.9;sp('smile',1,110,.8);sp('yht',170,110,.8);S.ylen.x=S.ylen.t=60;
+sp('lx',0,75,.9);S.ly.k=75;S.ly.z=.9;sp('smile',1,110,.8);sp('yht',170,110,.8);S.ylen.x=S.ylen.t=56;
 /* snappier body lean/bend so poses settle like the reference */
 S.lean.k=210;S.lean.z=.72;S.bend.k=200;S.bend.z=.72;S.tilt.k=180;S.tilt.z=.75;
 for(const c of 'bpoy')['x','y','r','w','h'].forEach(p=>sp(c+p,p=='w'||p=='h'?1:0,90,.7));
@@ -107,15 +107,18 @@ let mode='idle',hover=false,hf=null,err=false,errAt=0,shakeAt=-1e9,ok=false,atte
 const len=()=>Math.min((mode=='email'?em.value.length:pw.value.length)/20,1);
 const cl=v=>Math.max(-1,Math.min(1,v));
 function setMode(){
- const r=len(),g=gx,h=gy,m=mode,o={lean:0,tilt:0,lx:g*.9,ly:h*.5+.1,smile:1,ylen:60,bend:0,wav:0,bdy:0,prot:0,plid:0,blid:0,olid:0,shy:0,bar:0,ycov:0,bly:0,crouch:0};
+ /* Pose targets measured from the reference video (see PLAN tokens: lean/turn/sad/shy/beak). */
+ const r=len(),g=gx,h=gy,m=mode,o={lean:0,tilt:0,lx:g*.9,ly:h*.5+.1,smile:1,ylen:56,bend:0,wav:0,bdy:0,prot:0,plid:0,blid:0,olid:0,shy:0,bar:0,ycov:0,bly:0,crouch:0};
  const A=x=>Object.assign(o,x);
- if(m=='hovE')A({lean:10,tilt:-5,lx:.3+g*.2,ly:.2,smile:.8,ylen:75});
- else if(m=='email')A({lean:48+19*r,tilt:-18,lx:.3+.7*r+g*.2,ly:.35,smile:0,ylen:55,bly:-10,yang:8,bend:18});
- else if(m=='pass')A({lean:10,tilt:-8,lx:.62+g*.2,ly:.55,smile:.2,ylen:36,bend:4,bar:1,yang:4});
- else if(m=='typeP')A({lean:12+4*r,tilt:-8,lx:.55+.35*r,ly:.55,smile:.15,ylen:40,bend:5,bar:1,yang:4,blid:Math.sin(EL*2.4)>.2?.85:0});
- else if(m=='reveal')A({lean:0,tilt:0,lx:-.55,ly:.02,smile:-1,ylen:28,bdy:70,shy:1,ycov:1,plid:1,blid:.7,olid:1,yang:-18});
- else if(m=='cta')A({lean:8,tilt:-3,lx:.5+g*.2,ly:.7,ylen:45});
- else if(m=='error')A({lean:8,tilt:4,lx:.2,ly:-.35,smile:-1,ylen:36,bend:14,wav:1,yang:12,crouch:40,prot:4,plid:.08,blid:.35,olid:.1});
+ if(m=='hovE')A({lean:10,tilt:-5,lx:.3+g*.2,ly:.2,smile:.8,ylen:52});
+ else if(m=='email')A({lean:48+19*r,tilt:-18,lx:.3+.7*r+g*.2,ly:.35,smile:0,ylen:42,bly:-10,yang:6,bend:18});
+ else if(m=='pass')A({lean:10,tilt:-8,lx:.62+g*.2,ly:.55,smile:.2,ylen:42,bend:4,bar:1,yang:4});
+ else if(m=='typeP')A({lean:12+4*r,tilt:-8,lx:.55+.35*r,ly:.55,smile:.15,ylen:42,bend:5,bar:1,yang:4,blid:Math.sin(EL*2.4)>.2?.85:0});
+ /* shy: look away left; purple keeps a frown; orange closed arcs + dot; yellow beak flips left; black eyes drop */
+ else if(m=='reveal')A({lean:0,tilt:0,lx:-.75,ly:.5,smile:-1,ylen:48,bdy:88,shy:1,ycov:0,plid:.18,blid:0,olid:1,yang:0});
+ else if(m=='cta')A({lean:8,tilt:-3,lx:.5+g*.2,ly:.7,ylen:48});
+ /* sad: purple Z-kink, black ducks + looks up-left, orange frown, yellow wavy beak */
+ else if(m=='error')A({lean:0,tilt:6,lx:-.55,ly:-.85,smile:-1,ylen:50,bend:1,wav:1,yang:0,crouch:58,prot:8,plid:.05,blid:.08,olid:.05});
  else if(m=='ok')A({lx:g*.5,ly:-.2});
  for(const n in o)T(n,o[n]);
  T('ph',m=='email'||m=='pass'||m=='typeP'?1.06:1); /* purple stretches a little taller while watching the fields */
@@ -149,7 +152,7 @@ function submit(){
  if(!valid||attempts===1){
   err_(true);fp.classList.add('up');
   /* snap the worried face immediately so springs do not linger on a smile */
-  mode='error';SET('smile',-1);SET('lean',8);SET('bend',14);SET('wav',1);SET('yang',12);
+  mode='error';SET('smile',-1);SET('lean',0);SET('bend',1);SET('wav',1);SET('crouch',58);SET('lx',-.55);SET('ly',-.85);
   setMode();upd();return;
  }
  loginSuccess();
@@ -168,9 +171,10 @@ function segs(pts){
  return d;
 }
 /* bendable band: centerline cx+off(y); width PERPENDICULAR to the spine (stays thick
-   through a bend). Smooth left/right edges, SHARP top & bottom corners like the reference. */
-function band(cx,baseY,topY,hw,off){
- const N=8,C=[];
+   through a bend). Smooth left/right edges, SHARP top & bottom corners like the reference.
+   sharp=true uses straight segments (Z-kink sad pose) instead of Catmull-Rom. */
+function band(cx,baseY,topY,hw,off,sharp){
+ const N=sharp?12:8,C=[];
  for(let i=0;i<=N;i++){const y=baseY+(topY-baseY)*i/N;C.push([cx+off(y),y]);}
  const Lp=[],Rp=[];
  for(let i=0;i<=N;i++){
@@ -178,7 +182,14 @@ function band(cx,baseY,topY,hw,off){
   const tx=b[0]-a[0],ty=b[1]-a[1],len=Math.hypot(tx,ty)||1,nx=-ty/len,ny=tx/len;
   Lp.push([C[i][0]-nx*hw,C[i][1]-ny*hw]);Rp.push([C[i][0]+nx*hw,C[i][1]+ny*hw]);
  }
+ /* pin feet to the floor so a lean never pokes below the baseline */
+ Lp[0][1]=Rp[0][1]=baseY;
  const Rr=Rp.slice().reverse();
+ if(sharp){
+  let d=`M${Lp[0][0]},${Lp[0][1]}`;for(let i=1;i<Lp.length;i++)d+=`L${Lp[i][0]},${Lp[i][1]}`;
+  d+=`L${Rr[0][0]},${Rr[0][1]}`;for(let i=1;i<Rr.length;i++)d+=`L${Rr[i][0]},${Rr[i][1]}`;
+  return d+'Z';
+ }
  return `M${Lp[0][0]},${Lp[0][1]}`+segs(Lp)+`L${Rr[0][0]},${Rr[0][1]}`+segs(Rr)+'Z';
 }
 const bk=(el,per,off)=>{if(el<=0)return 0;const u=(el+off)%per,w=.11;return u<per-2*w?0:Math.sin((u-(per-2*w))/(2*w)*Math.PI)};
@@ -193,25 +204,32 @@ function draw(now,el){
  const lx=mode=='reveal'?lerp(lx0,.55,peek):lx0;
  const alive=el>1.6?1:0, bob=p=>alive*Math.sin(now/850+p)*1.7, br=p=>1+.008*Math.sin(now/620+p);
  const bP=Math.max(bk(el,3.7,0),q('plid')*(1-peek)),bB=Math.max(bk(el,4.3,1.1),q('blid')*(1-peek)),bO=Math.max(bk(el,3.1,2),q('olid')),bY=bk(el,5,.6);
- /* purple — bendable crane spine (bend concentrated toward the top) */
- /* amplify lean only for the email crane-bow; keep pass/error closer to measured targets */
- const leanAmp=(mode=='email'?1.4:mode=='error'?1.1:1);
+ /* purple — email: banana crane lean; sad: sharp Z-kink (measured kk=0.42, m/mt) */
+ const leanAmp=(mode=='email'?1.4:1);
  const lean=(l+shake*6)*leanAmp,kick=q('kick'),frac=y=>Math.max(0,(546-y)/328);
- const spOff=y=>lean*Math.pow(frac(y),mode=='email'?1.85:2.1)-bd*Math.sin(frac(y)*Math.PI)*.85+kick*frac(y);
- const spC=y=>266+spOff(y),tilt=lean*.35;
- at($('pv'),'d',band(266,546,218,75.5,spOff));
+ const kinkAmt=mode=='error'?Math.min(1,Math.max(bd,wv,.85)):0;
+ const spOff=y=>{
+  const s=frac(y);
+  let kink=0;
+  if(kinkAmt>0){const kk=.42,m=-62*kinkAmt,mt=-22*kinkAmt;kink=s<kk?m*s/kk:m+(mt-m)*(s-kk)/(1-kk);}
+  else if(bd)kink=-bd*Math.sin(s*Math.PI)*.85;
+  return lean*Math.pow(s,mode=='email'?1.85:2.1)+kink+kick*s;
+ };
+ const spC=y=>266+spOff(y),tilt=lean*.35+kinkAmt*10;
+ at($('pv'),'d',band(266,546,218,75.5,spOff,kinkAmt>0.4));
  op($('gp'),q('po'));
- $('gp').setAttribute('transform',tf(266,'p',0,hop*8+bob(0),0,(1+q('bulge'))*br(0),q('prot')+shake*11+lean*.18));
- const fcx=spC(244)-16,py=244+ly*2.5,pr=5.2*(1-.95*bP);
+ $('gp').setAttribute('transform',tf(266,'p',0,hop*8+bob(0),0,(1+q('bulge'))*br(0),q('prot')+shake*11+lean*.18+kinkAmt*8));
+ const fcx=spC(244)-16,py=244+ly*2.5+kinkAmt*6,pr=5.2*(1-.95*bP);
  [[fcx-22,'pe1','pp1',1],[fcx+22,'pe2','pp2',-1]].forEach(([x,e,p,s])=>{const ey=py+s*tilt*.28;ci($(e),x+lx*1.5,ey);at($(e),'ry',pr);ci($(p),x+lx*4,ey+ly*3.4);at($(p),'r',2.5*Math.min(1,pr/3.6))});
- $('pf').setAttribute('transform',mode=='email'?`rotate(${lean*.38} ${fcx} ${py})`:`rotate(${lean*.12} ${fcx} ${py})`);
- const mxp=spC(266)-16,myp=266,mw=7+(1-sm)*5,my2=myp+(1-sm)*1.5,bar=q('bar');
- /* email: short bar; error/shy: thick frown (curve bulges UP); idle: wide smile */
- if(bar<.5&&mode=='email'){at($('pm'),'d',`M${mxp-2.4},${myp-7}h4.8v14h-4.8Z`);}
- else if(bar<.5&&(mode=='error'||mode=='reveal'||sm<-.3)){at($('pm'),'d',`M${mxp-13},${myp+3}Q${mxp},${myp-10} ${mxp+13},${myp+3}Q${mxp},${myp-2} ${mxp-13},${myp+3}Z`);}
- else if(Math.abs(sm)<=.22&&bar<.5)at($('pm'),'d',`M${mxp},${myp-4.5}L${mxp+4.5},${myp}L${mxp},${myp+4.5}L${mxp-4.5},${myp}Z`);
- else at($('pm'),'d',`M${mxp-mw*1.35},${my2}Q${mxp},${myp+sm*11} ${mxp+mw*1.35},${my2}Q${mxp},${myp+sm*4} ${mxp-mw*1.35},${my2}Z`);
- op($('pm'),1-bar);const pb=$('pbar');op(pb,bar);at(pb,'x',mxp-2.6);at(pb,'y',myp-11);at(pb,'width',5.2);at(pb,'height',22);
+ $('pf').setAttribute('transform',mode=='email'?`rotate(${lean*.38} ${fcx} ${py})`:`rotate(${lean*.12+kinkAmt*8} ${fcx} ${py})`);
+ const mxp=spC(266)-16,myp=266+kinkAmt*4,mw=7+(1-sm)*5,my2=myp+(1-sm)*1.5,bar=q('bar');
+ const pm=$('pm');
+ /* email: short bar; error/shy: stroked frown; idle diamond / filled smile */
+ if(bar<.5&&mode=='email'){at(pm,'d',`M${mxp-2.4},${myp-7}h4.8v14h-4.8Z`);pm.style.fill='#1c1d21';at(pm,'stroke','none');}
+ else if(bar<.5&&(mode=='error'||mode=='reveal'||sm<-.3)){at(pm,'d',`M${mxp-11},${myp+6}Q${mxp},${myp-6} ${mxp+11},${myp+6}`);pm.style.fill='none';at(pm,'stroke','#1c1d21');at(pm,'stroke-width','4');at(pm,'stroke-linecap','round');}
+ else if(Math.abs(sm)<=.22&&bar<.5){at(pm,'d',`M${mxp},${myp-4.5}L${mxp+4.5},${myp}L${mxp},${myp+4.5}L${mxp-4.5},${myp}Z`);pm.style.fill='#1c1d21';at(pm,'stroke','none');}
+ else{at(pm,'d',`M${mxp-mw*1.35},${my2}Q${mxp},${myp+sm*11} ${mxp+mw*1.35},${my2}Q${mxp},${myp+sm*4} ${mxp-mw*1.35},${my2}Z`);pm.style.fill='#1c1d21';at(pm,'stroke','none');}
+ op(pm,1-bar);const pb=$('pbar');op(pb,bar);at(pb,'x',mxp-2.6);at(pb,'y',myp-11);at(pb,'width',5.2);at(pb,'height',22);
  op($('pf'),Math.max(0,Math.min(1,(q('ph')-.7)/.2))); /* face appears as purple grows tall */
  /* black — bendable band (bows into a banner while falling) */
  const bb=q('bb'),cr=q('crouch'),btop=314+cr,bfrac=y=>Math.max(0,(546-y)/(546-btop));
@@ -224,13 +242,22 @@ function draw(now,el){
  const yh=q('yht'),ym=Math.min(546-yh+55,530),yc=q('ycov')*(1-peek*.85);
  at($('yb'),'d',`M367,546V${546-yh+53}a53,53 0 0 1 106,0V546Z`);
  $('gy').setAttribute('transform',tf(420,'y',0,hop*10+bob(2.6),q('tilt')*.65,br(3.1),shake*3));
- ci($('ye'),424+lx*6,ym-18+ly*2-yc*2);at($('ye'),'ry',4*(1-.9*bY));
- /* yellow arm: from the right rim for reach; across the face when worried/shy so the squiggle sits on the body */
- const armY=ym-yc*11,L=Math.max(q('ylen'),4),n=Math.max(1,Math.round(L/15)),sg=L/n,a=wv*(9+3*Math.sin(now/110));
- const armX=(mode=='error'||mode=='reveal')?390:473;
- const armDir=(mode=='error'||mode=='reveal')?-1:1;
- let d=`M${armX},${armY}`;for(let k=0;k<n;k++)d+=`q${armDir*sg/2},${(k%2?a:-a)*2} ${armDir*sg},0`;
- at($('yl'),'d',d);at($('yl'),'transform',`rotate(${q('yang')+ly*14-yc*4} ${armX} ${armY})`);
+ const yex=424+lx*6,yey=ym-18+ly*2-yc*2;ci($('ye'),yex,yey);at($('ye'),'ry',4*(1-.9*bY));
+ /* yellow beak: thick stroke from just right of the eye; flips left when shy; wavy when sad */
+ const L=Math.max(q('ylen'),4),flip=(mode=='reveal'?-1:1);
+ const bstart=mode=='email'||mode=='pass'||mode=='typeP'?-6:10;
+ const bpx=yex+(flip>0?8:-8),bpy=yey+2;
+ const bang=q('yang')+ly*10;
+ const yl=$('yl');
+ if(wv>.45||mode=='error'){
+  /* short wavy "~" beak on the face (video sad pose) */
+  let wd=`M${bpx},${bpy}`;for(let i=1;i<=16;i++){const u=i/16;wd+=`L${bpx+flip*42*u},${bpy+Math.sin(u*Math.PI*3)*5}`;}
+  at(yl,'d',wd);at(yl,'transform','');at(yl,'stroke-width','7');
+ }else{
+  at(yl,'d',`M${bstart*flip},0H${bstart*flip+flip*L}`);
+  at(yl,'transform',`translate(${bpx} ${bpy}) rotate(${bang})`);
+  at(yl,'stroke-width','8');
+ }
  /* orange */
  const os=q('ow'),oo=q('oo');op($('go'),os<.25?0:oo);
  const bean=$('bean');op(bean,os<.25?oo:0);at(bean,'transform',`translate(${217+q('ox')} ${546+q('oy')}) rotate(${q('or')}) translate(-39 -20)`);
@@ -240,19 +267,21 @@ function draw(now,el){
  const ox=181+lx*8,oy=490+ly*6,ory=6*(1-.9*bO);ci($('oe1'),ox,oy);ci($('oe2'),ox+59+lx*2,oy+5);at($('oe1'),'ry',ory);at($('oe2'),'ry',ory);op($('oe1'),(1-sh)*ofc);op($('oe2'),(1-sh)*ofc);
  at($('oa1'),'d',arc(ox,oy+(1-sh)*3,10,10));at($('oa2'),'d',arc(ox+59,oy+5,10,10));op($('oa'),sh*ofc);
  const mx_=210+lx*8,my_=506+ly*4,w=lerp(10,5,sh),k=lerp(sm*20,10,sh),yo=lerp(0,6,sh);
- /* typing: three dots; shy: three closed arcs; else filled smile or stroked frown */
+ /* typing: three dots; shy: closed-eye arcs + dot mouth; sad: stroked frown; idle: smile */
  if(sh>.5){
-  at($('om'),'d',arc(mx_,my_+2,8,8));$('om').style.fill='none';at($('om'),'stroke','#1c1d21');at($('om'),'stroke-width','3.5');
+  at($('om'),'d',`M${mx_-3.5},${my_+2}a3.5,3.5 0 1 0 7,0a3.5,3.5 0 1 0 -7,0`);
+  $('om').style.fill='#1c1d21';at($('om'),'stroke','none');
  }else if((mode=='email'||mode=='typeP'||mode=='pass')){
-  at($('om'),'d',`M${mx_-3.6},${my_+1.5}a3.6,3.6 0 1 0 7.2,0a3.6,3.6 0 1 0 -7.2,0`);
+  /* middle typing dot matches eye radius (~6) */
+  at($('om'),'d',`M${mx_-6},${my_+1.5}a6,6 0 1 0 12,0a6,6 0 1 0 -12,0`);
   $('om').style.fill='#1c1d21';at($('om'),'stroke','none');
  }else if(sm>.2){
   at($('om'),'d',`M${mx_-w},${my_+yo}Q${mx_},${my_+yo+k} ${mx_+w},${my_+yo}Z`);
   $('om').style.fill='#1c1d21';at($('om'),'stroke','none');
  }else{
-  /* worried / sad frown — control point ABOVE the endpoints */
-  at($('om'),'d',`M${mx_-12},${my_+4}Q${mx_},${my_-9} ${mx_+12},${my_+4}`);
-  $('om').style.fill='none';at($('om'),'stroke','#1c1d21');at($('om'),'stroke-width','3.5');at($('om'),'stroke-linecap','round');
+  /* worried frown — control ABOVE endpoints (video: M-14 14 Q0 -1 14 14) */
+  at($('om'),'d',`M${mx_-14},${my_+8}Q${mx_},${my_-1} ${mx_+14},${my_+8}`);
+  $('om').style.fill='none';at($('om'),'stroke','#1c1d21');at($('om'),'stroke-width','5');at($('om'),'stroke-linecap','round');
  }
  op($('om'),ofc);
 }
