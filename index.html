@@ -118,7 +118,7 @@ function setMode(){
  else if(m=='reveal')A({lean:0,tilt:0,lx:-.75,ly:.5,smile:-1,ylen:48,bdy:88,shy:1,ycov:0,plid:.18,blid:0,olid:1,yang:0});
  else if(m=='cta')A({lean:8,tilt:-3,lx:.5+g*.2,ly:.7,ylen:48});
  /* sad: purple Z-kink, black ducks + looks up-left, orange frown, yellow wavy beak */
- else if(m=='error')A({lean:0,tilt:6,lx:-.55,ly:-.85,smile:-1,ylen:50,bend:1,wav:1,yang:0,crouch:58,prot:8,plid:.05,blid:.08,olid:.05});
+ else if(m=='error')A({lean:0,tilt:6,lx:-.55,ly:-.85,smile:-1,ylen:50,bend:1,wav:1,yang:0,crouch:58,prot:0,plid:.05,blid:.08,olid:.05});
  else if(m=='ok')A({lx:g*.5,ly:-.2});
  for(const n in o)T(n,o[n]);
  T('ph',m=='email'||m=='pass'||m=='typeP'?1.06:1); /* purple stretches a little taller while watching the fields */
@@ -218,7 +218,8 @@ function draw(now,el){
  const spC=y=>266+spOff(y),tilt=lean*.35+kinkAmt*10;
  at($('pv'),'d',band(266,546,218,75.5,spOff,kinkAmt>0.4));
  op($('gp'),q('po'));
- $('gp').setAttribute('transform',tf(266,'p',0,hop*8+bob(0),0,(1+q('bulge'))*br(0),q('prot')+shake*11+lean*.18+kinkAmt*8));
+ /* keep group rotation tiny so the Z-kink path owns the silhouette and feet stay on the floor */
+ $('gp').setAttribute('transform',tf(266,'p',0,hop*8+bob(0),0,(1+q('bulge'))*br(0),q('prot')+shake*8+lean*.08));
  const fcx=spC(244)-16,py=244+ly*2.5+kinkAmt*6,pr=5.2*(1-.95*bP);
  [[fcx-22,'pe1','pp1',1],[fcx+22,'pe2','pp2',-1]].forEach(([x,e,p,s])=>{const ey=py+s*tilt*.28;ci($(e),x+lx*1.5,ey);at($(e),'ry',pr);ci($(p),x+lx*4,ey+ly*3.4);at($(p),'r',2.5*Math.min(1,pr/3.6))});
  $('pf').setAttribute('transform',mode=='email'?`rotate(${lean*.38} ${fcx} ${py})`:`rotate(${lean*.12+kinkAmt*8} ${fcx} ${py})`);
