@@ -19,8 +19,8 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);-w
   background:var(--bg);border-radius:var(--radius);overflow:hidden;
   box-shadow:0 24px 80px rgba(0,0,0,.35);
 }
-.stage{position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;min-height:0;padding:1% 0 0;background:var(--bg)}
-.scene{width:min(100%,680px);height:auto;max-height:100%;overflow:visible;display:block}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0;padding:6% 0 0;background:var(--bg)}
+.scene{width:min(112%,760px);height:auto;max-height:108%;overflow:visible;display:block;margin-bottom:-4%}
 
 .card{position:relative;background:var(--card);display:flex;flex-direction:column;align-items:center;padding:clamp(28px,7dvh,72px) clamp(28px,4vw,56px) 28px;min-height:100%}
 .card-main{width:100%;max-width:404px;display:flex;flex-direction:column;align-items:center;flex:1}

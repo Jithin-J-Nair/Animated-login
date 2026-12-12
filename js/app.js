@@ -51,15 +51,14 @@
       switch (name) {
         case 'focus':
           focusedEl = d.el; surged = false; releaseSad(); scene.set({ field: true });
-          /* Email: strong crane bow (PLAN 0.3+0.7*caret). Password: milder straight lean. */
-          scene.setLean(d.field === 'email' ? 0.3 + 0.7 * Math.min(1, d.caret) : 0.28 + 0.22 * Math.min(1, d.caret));
-          scene.setBend(d.field === 'email' && d.caret > 0.35 ? 1 : 0);
+          /* Email: full crane bow + held banana. Password: milder straight lean. */
+          scene.setLean(d.field === 'email' ? 0.35 + 0.75 * Math.min(1, d.caret) : 0.26 + 0.2 * Math.min(1, d.caret));
+          scene.setBend(d.field === 'email' && d.caret > 0.28 ? 1.15 : 0);
           if (!hoverPointer) gazeFromElement(d.el); break;
         case 'type': case 'input':
           releaseSad();
-          scene.setLean(d.field === 'email' ? 0.3 + 0.7 * Math.min(1, d.caret) : 0.28 + 0.22 * Math.min(1, d.caret));
-          /* Hold the banana bend while the email is long (video holds it; do not pulse-and-drop) */
-          scene.setBend(d.field === 'email' && d.caret > 0.35 ? 1 : 0);
+          scene.setLean(d.field === 'email' ? 0.35 + 0.75 * Math.min(1, d.caret) : 0.26 + 0.2 * Math.min(1, d.caret));
+          scene.setBend(d.field === 'email' && d.caret > 0.28 ? 1.15 : 0);
           if (name === 'type') scene.nudge();
           if (name === 'type' && d.field === 'email' && !surged && d.caret > 0.3) { surged = true; scene.surge(); }
           break;
