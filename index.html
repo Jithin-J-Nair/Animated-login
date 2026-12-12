@@ -111,11 +111,11 @@ function setMode(){
  const A=x=>Object.assign(o,x);
  if(m=='hovE')A({lean:10,tilt:-5,lx:.3+g*.2,ly:.2,smile:.8,ylen:75});
  else if(m=='email')A({lean:48+19*r,tilt:-18,lx:.3+.7*r+g*.2,ly:.35,smile:0,ylen:55,bly:-10,yang:8,bend:18});
- else if(m=='pass')A({lean:16,tilt:-12,lx:.62+g*.2,ly:.55,smile:.2,ylen:48,bend:6,bar:1,yang:6});
- else if(m=='typeP')A({lean:20+6*r,tilt:-10,lx:.55+.4*r,ly:.55,smile:.15,ylen:52,bend:8,bar:1,yang:6,blid:Math.sin(EL*2.4)>.2?.85:0});
- else if(m=='reveal')A({lean:0,tilt:0,lx:-.55,ly:.02,smile:-1,ylen:40,bdy:70,shy:1,ycov:1,plid:1,blid:.65,olid:1,yang:-8});
+ else if(m=='pass')A({lean:10,tilt:-8,lx:.62+g*.2,ly:.55,smile:.2,ylen:36,bend:4,bar:1,yang:4});
+ else if(m=='typeP')A({lean:12+4*r,tilt:-8,lx:.55+.35*r,ly:.55,smile:.15,ylen:40,bend:5,bar:1,yang:4,blid:Math.sin(EL*2.4)>.2?.85:0});
+ else if(m=='reveal')A({lean:0,tilt:0,lx:-.55,ly:.02,smile:-1,ylen:28,bdy:70,shy:1,ycov:1,plid:1,blid:.7,olid:1,yang:-18});
  else if(m=='cta')A({lean:8,tilt:-3,lx:.5+g*.2,ly:.7,ylen:45});
- else if(m=='error')A({lean:-22,tilt:-5,lx:.25,ly:-.42,smile:-1,ylen:42,bend:-18,wav:1,yang:-16,crouch:74,prot:-6,plid:.12,blid:.5,olid:.15});
+ else if(m=='error')A({lean:8,tilt:4,lx:.2,ly:-.35,smile:-1,ylen:36,bend:14,wav:1,yang:12,crouch:40,prot:4,plid:.08,blid:.35,olid:.1});
  else if(m=='ok')A({lx:g*.5,ly:-.2});
  for(const n in o)T(n,o[n]);
  T('ph',m=='email'||m=='pass'||m=='typeP'?1.06:1); /* purple stretches a little taller while watching the fields */
@@ -188,20 +188,23 @@ function draw(now,el){
  const alive=el>1.6?1:0, bob=p=>alive*Math.sin(now/850+p)*1.7, br=p=>1+.008*Math.sin(now/620+p);
  const bP=Math.max(bk(el,3.7,0),q('plid')*(1-peek)),bB=Math.max(bk(el,4.3,1.1),q('blid')*(1-peek)),bO=Math.max(bk(el,3.1,2),q('olid')),bY=bk(el,5,.6);
  /* purple — bendable crane spine (bend concentrated toward the top) */
- const lean=(l+shake*6)*1.35,kick=q('kick'),frac=y=>Math.max(0,(546-y)/328);
- const spOff=y=>lean*Math.pow(frac(y),1.85)-bd*Math.sin(frac(y)*Math.PI)*.85+kick*frac(y);
+ /* amplify lean only for the email crane-bow; keep pass/error closer to measured targets */
+ const leanAmp=(mode=='email'?1.4:mode=='error'?1.1:1);
+ const lean=(l+shake*6)*leanAmp,kick=q('kick'),frac=y=>Math.max(0,(546-y)/328);
+ const spOff=y=>lean*Math.pow(frac(y),mode=='email'?1.85:2.1)-bd*Math.sin(frac(y)*Math.PI)*.85+kick*frac(y);
  const spC=y=>266+spOff(y),tilt=lean*.35;
  at($('pv'),'d',band(266,546,218,75.5,spOff));
  op($('gp'),q('po'));
- $('gp').setAttribute('transform',tf(266,'p',0,hop*8+bob(0),0,(1+q('bulge'))*br(0),q('prot')+shake*11+lean*.22));
- const fcx=spC(244)-16,py=244+ly*2.5,pr=5.2*(1-.92*bP);
+ $('gp').setAttribute('transform',tf(266,'p',0,hop*8+bob(0),0,(1+q('bulge'))*br(0),q('prot')+shake*11+lean*.18));
+ const fcx=spC(244)-16,py=244+ly*2.5,pr=5.2*(1-.95*bP);
  [[fcx-22,'pe1','pp1',1],[fcx+22,'pe2','pp2',-1]].forEach(([x,e,p,s])=>{const ey=py+s*tilt*.28;ci($(e),x+lx*1.5,ey);at($(e),'ry',pr);ci($(p),x+lx*4,ey+ly*3.4);at($(p),'r',2.5*Math.min(1,pr/3.6))});
- $('pf').setAttribute('transform',`rotate(${lean*.38} ${fcx} ${py})`);
+ $('pf').setAttribute('transform',mode=='email'?`rotate(${lean*.38} ${fcx} ${py})`:`rotate(${lean*.12} ${fcx} ${py})`);
  const mxp=spC(266)-16,myp=266,mw=7+(1-sm)*5,my2=myp+(1-sm)*1.5,bar=q('bar');
- /* email look: short upright bar mouth; idle/other: smile or diamond */
+ /* email: short bar; error/shy: thick frown; idle: wide smile; else diamond */
  if(bar<.5&&mode=='email'){at($('pm'),'d',`M${mxp-2.4},${myp-7}h4.8v14h-4.8Z`);}
+ else if(bar<.5&&(mode=='error'||mode=='reveal'||sm<-.3)){at($('pm'),'d',`M${mxp-12},${myp-1}Q${mxp},${myp+11} ${mxp+12},${myp-1}Q${mxp},${myp+5} ${mxp-12},${myp-1}Z`);}
  else if(Math.abs(sm)<=.22&&bar<.5)at($('pm'),'d',`M${mxp},${myp-4.5}L${mxp+4.5},${myp}L${mxp},${myp+4.5}L${mxp-4.5},${myp}Z`);
- else at($('pm'),'d',`M${mxp-mw},${my2}Q${mxp},${myp+sm*9} ${mxp+mw},${my2}Q${mxp},${myp+sm*3} ${mxp-mw},${my2}Z`);
+ else at($('pm'),'d',`M${mxp-mw*1.35},${my2}Q${mxp},${myp+sm*11} ${mxp+mw*1.35},${my2}Q${mxp},${myp+sm*4} ${mxp-mw*1.35},${my2}Z`);
  op($('pm'),1-bar);const pb=$('pbar');op(pb,bar);at(pb,'x',mxp-2.6);at(pb,'y',myp-11);at(pb,'width',5.2);at(pb,'height',22);
  op($('pf'),Math.max(0,Math.min(1,(q('ph')-.7)/.2))); /* face appears as purple grows tall */
  /* black — bendable band (bows into a banner while falling) */
@@ -216,9 +219,11 @@ function draw(now,el){
  at($('yb'),'d',`M367,546V${546-yh+53}a53,53 0 0 1 106,0V546Z`);
  $('gy').setAttribute('transform',tf(420,'y',0,hop*10+bob(2.6),q('tilt')*.65,br(3.1),shake*3));
  ci($('ye'),424+lx*6,ym-18+ly*2-yc*2);at($('ye'),'ry',4*(1-.9*bY));
- /* yellow arm: stub from the RIGHT edge of the body, pointing outward (or toward the field when long) */
+ /* yellow arm: from the right rim for reach; across the face when worried/shy so the squiggle sits on the body */
  const armY=ym-yc*11,L=Math.max(q('ylen'),4),n=Math.max(1,Math.round(L/15)),sg=L/n,a=wv*(9+3*Math.sin(now/110));
- const armX=473;let d=`M${armX},${armY}`;for(let k=0;k<n;k++)d+=`q${sg/2},${(k%2?a:-a)*2} ${sg},0`;
+ const armX=(mode=='error'||mode=='reveal')?390:473;
+ const armDir=(mode=='error'||mode=='reveal')?-1:1;
+ let d=`M${armX},${armY}`;for(let k=0;k<n;k++)d+=`q${armDir*sg/2},${(k%2?a:-a)*2} ${armDir*sg},0`;
  at($('yl'),'d',d);at($('yl'),'transform',`rotate(${q('yang')+ly*14-yc*4} ${armX} ${armY})`);
  /* orange */
  const os=q('ow'),oo=q('oo');op($('go'),os<.25?0:oo);
@@ -229,15 +234,19 @@ function draw(now,el){
  const ox=181+lx*8,oy=490+ly*6,ory=6*(1-.9*bO);ci($('oe1'),ox,oy);ci($('oe2'),ox+59+lx*2,oy+5);at($('oe1'),'ry',ory);at($('oe2'),'ry',ory);op($('oe1'),(1-sh)*ofc);op($('oe2'),(1-sh)*ofc);
  at($('oa1'),'d',arc(ox,oy+(1-sh)*3,10,10));at($('oa2'),'d',arc(ox+59,oy+5,10,10));op($('oa'),sh*ofc);
  const mx_=210+lx*8,my_=506+ly*4,w=lerp(10,5,sh),k=lerp(sm*20,10,sh),yo=lerp(0,6,sh);
- /* typing: three dots; shy: three closed arcs; else smile/frown */
+ /* typing: three dots; shy: three closed arcs; else filled smile or stroked frown */
  if(sh>.5){
-  at($('om'),'d',arc(mx_,my_+2,8,8));$('om').style.fill='none';$('om').setAttribute('stroke','#1c1d21');$('om').setAttribute('stroke-width','3');
+  at($('om'),'d',arc(mx_,my_+2,8,8));$('om').style.fill='none';at($('om'),'stroke','#1c1d21');at($('om'),'stroke-width','3.5');
  }else if((mode=='email'||mode=='typeP'||mode=='pass')){
-  at($('om'),'d',`M${mx_-3.2},${my_+2}a3.2,3.2 0 1 0 6.4,0a3.2,3.2 0 1 0 -6.4,0`);
-  $('om').style.fill='#1c1d21';$('om').removeAttribute('stroke');
+  at($('om'),'d',`M${mx_-3.6},${my_+1.5}a3.6,3.6 0 1 0 7.2,0a3.6,3.6 0 1 0 -7.2,0`);
+  $('om').style.fill='#1c1d21';at($('om'),'stroke','none');
+ }else if(sm>.2){
+  at($('om'),'d',`M${mx_-w},${my_+yo}Q${mx_},${my_+yo+k} ${mx_+w},${my_+yo}Z`);
+  $('om').style.fill='#1c1d21';at($('om'),'stroke','none');
  }else{
-  at($('om'),'d',sm>.2?`M${mx_-w},${my_+yo}Q${mx_},${my_+yo+k} ${mx_+w},${my_+yo}Z`:`M${mx_-8},${my_+4}Q${mx_},${my_+1+sm*9} ${mx_+8},${my_+4}`);
-  $('om').style.fill=sm>.2?'#1c1d21':'none';$('om').removeAttribute('stroke');
+  /* worried / sad frown */
+  at($('om'),'d',`M${mx_-11},${my_+1}Q${mx_},${my_+12} ${mx_+11},${my_+1}`);
+  $('om').style.fill='none';at($('om'),'stroke','#1c1d21');at($('om'),'stroke-width','3.5');at($('om'),'stroke-linecap','round');
  }
  op($('om'),ofc);
 }
