@@ -6,7 +6,7 @@
   var scene = Scene.create(svg, { reduced: reduced });
   var hoverPointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var sadTimer = 0, sadSince = 0, surged = false, focusedEl = null;
-  var SAD_HOLD_MS = 4000, SAD_MAX_MS = 8000;   // hold sad until the next edit (min 4s), clear by 8s at latest
+  var SAD_HOLD_MS = 3200, SAD_MAX_MS = 6500;   // failure pose is always visible for 3.2 s, then clears on the next edit or after 6.5 s
 
   // ---- test hooks ----
   if (params.has('freeze')) { scene.freeze(Number(params.get('freeze'))); window.__scene = scene; return wire(true); }
@@ -37,7 +37,7 @@
   function fail() {
     clearTimeout(sadTimer);
     sadSince = performance.now();
-    /* Drop banana bend immediately so the body snaps to the sad slab (client + server fails). */
+    /* Clear email banana so the measured sad Z shows immediately. */
     scene.setBend(0); scene.setLean(0);
     scene.set({ sad: true, loading: false, joy: false, field: false }); scene.jolt();
     if (navigator.vibrate && !hoverPointer) navigator.vibrate([30, 40, 30]);
@@ -53,14 +53,14 @@
       switch (name) {
         case 'focus':
           focusedEl = d.el; surged = false; releaseSad(); scene.set({ field: true });
-          /* Email: full crane bow + held banana. Password: milder straight lean. */
-          scene.setLean(d.field === 'email' ? 0.35 + 0.75 * Math.min(1, d.caret) : 0.26 + 0.2 * Math.min(1, d.caret));
-          scene.setBend(d.field === 'email' && d.caret > 0.28 ? 1.15 : 0);
+          /* Email: caret-driven lean + held banana. Password: milder straight lean (video). */
+          scene.setLean(d.field === 'email' ? 0.35 + 0.65 * Math.min(1, d.caret) : 0.28 + 0.18 * Math.min(1, d.caret));
+          scene.setBend(d.field === 'email' && d.caret > 0.28 ? 1.05 : 0);
           if (!hoverPointer) gazeFromElement(d.el); break;
         case 'type': case 'input':
           releaseSad();
-          scene.setLean(d.field === 'email' ? 0.35 + 0.75 * Math.min(1, d.caret) : 0.26 + 0.2 * Math.min(1, d.caret));
-          scene.setBend(d.field === 'email' && d.caret > 0.28 ? 1.15 : 0);
+          scene.setLean(d.field === 'email' ? 0.35 + 0.65 * Math.min(1, d.caret) : 0.28 + 0.18 * Math.min(1, d.caret));
+          scene.setBend(d.field === 'email' && d.caret > 0.28 ? 1.05 : 0);
           if (name === 'type') scene.nudge();
           if (name === 'type' && d.field === 'email' && !surged && d.caret > 0.3) { surged = true; scene.surge(); }
           break;

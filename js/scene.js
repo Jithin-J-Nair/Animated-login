@@ -34,18 +34,8 @@
     };
   }
   function colPath(o) {
-    var N = 18, off = offFn(o), pts = [], i, s, y;
+    var N = 16, off = offFn(o), pts = [], i, s, y;
     var w = o.w, x0 = o.x0, H = o.H, base = FLOOR;
-    /* Explicit samples at the kink corner so the dog-leg stays sharp. */
-    function sValues() {
-      var out = [], j;
-      for (j = 0; j <= N; j++) out.push(j / N);
-      if (o.kk) {
-        out.push(o.kk - 0.001, o.kk, o.kk + 0.001);
-        out.sort(function (a, b) { return a - b; });
-      }
-      return out;
-    }
     if (o.topR) {
       var s1 = (H - o.topR) / H;
       for (i = 0; i <= N; i++) { s = s1 * i / N; pts.push([x0 + off(s), base - s * H]); }
@@ -54,9 +44,8 @@
       for (i = N; i >= 0; i--) { s = s1 * i / N; pts.push([x0 + w + off(s), base - s * H]); }
     } else {
       var tilt = Math.tan(o.tau || 0) * w / 2;
-      var ss = sValues();
-      for (i = 0; i < ss.length; i++) { s = ss[i]; y = base - s * H; if (i === ss.length - 1) y -= tilt; pts.push([x0 + off(s), y]); }
-      for (i = ss.length - 1; i >= 0; i--) { s = ss[i]; y = base - s * H; if (i === ss.length - 1) y += tilt; pts.push([x0 + w + off(s), y]); }
+      for (i = 0; i <= N; i++) { s = i / N; y = base - s * H; if (i === N) y -= tilt; pts.push([x0 + off(s), y]); }
+      for (i = N; i >= 0; i--) { s = i / N; y = base - s * H; if (i === N) y += tilt; pts.push([x0 + w + off(s), y]); }
     }
     var d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
     for (i = 1; i < pts.length; i++) d += 'L' + f(pts[i][0]) + ' ' + f(pts[i][1]);
@@ -146,7 +135,7 @@
   }
   Eye.prototype.set = function (x, y, px, py, open, closed, sx) {
     this.g.setAttribute('transform', 'translate(' + f(x) + ' ' + f(y) + ')');
-    /* open→0 fully hides whites (shy purple). closed→1 shows arcs (shy orange) and hides whites. */
+    /* Allow open→0 (shy purple) without leaving a 0.06 ghost dash; arcs still show when closed. */
     var o = Math.max(0, open) * (1 - closed);
     if (o < 0.04) o = 0;
     this.white.setAttribute('transform', 'scale(' + f(sx || 1) + ' ' + f(o || 0.001) + ')');
@@ -177,8 +166,8 @@
     var bodyP = el('path', { fill: C.purple }, gP);
     var faceP = el('g', {}, gP);
     var pEyeL = new Eye(faceP, 7, 3.6, '#fff', '#1B0B5C'), pEyeR = new Eye(faceP, 7, 3.6, '#fff', '#1B0B5C');
-    var pMouth = el('path', { d: 'M-10 2Q0 12 10 2', fill: 'none', stroke: '#2A0F5C', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, faceP);
-    var pMouthV = el('rect', { x: -3.2, y: -16, width: 6.4, height: 32, rx: 2.2, fill: '#2A0F5C', opacity: 0 }, faceP);
+    var pMouth = el('ellipse', { rx: 11, ry: 4, fill: '#2A0F5C' }, faceP);
+    var pMouthV = el('ellipse', { rx: 3.4, ry: 20, fill: '#2A0F5C', opacity: 0 }, faceP);
     var pMouthF = el('path', { d: 'M-11 6Q0 -6 11 6', fill: 'none', stroke: '#2A0F5C', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0 }, faceP);
     var pMouthS = el('path', { d: 'M-12 -2Q0 14 12 -2', fill: 'none', stroke: '#2A0F5C', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0 }, faceP);
 
@@ -192,7 +181,7 @@
     oEyeL.pupil.setAttribute('r', 0); oEyeR.pupil.setAttribute('r', 0);
     oEyeL.white.setAttribute('fill', '#2A0A08'); oEyeR.white.setAttribute('fill', '#2A0A08');
     var oSmile = el('path', { d: 'M-17 4H17A17 14 0 0 1 -17 4Z' }, faceO);
-    var oDot = el('circle', { r: 9, cy: 9, opacity: 0 }, faceO);
+    var oDot = el('circle', { r: 9, cy: 14, opacity: 0 }, faceO);
     var oFrown = el('path', { d: 'M-14 14Q0 -1 14 14', fill: 'none', stroke: '#2A0A08', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0 }, faceO);
 
     var bodyY = el('path', { fill: C.yellow }, gY);
@@ -241,28 +230,17 @@
         gx = lerp(gx, 0.5, joy); gy = lerp(gy, -0.7, joy);
         return { x: gx, y: gy };
       }
-      /* Never keep the email banana bend while sad/shy — that left the body hooked after a failed login. */
-      var bend = (sad > 0.08 || shy > 0.08) ? 0 : clamp(S.bend.x, 0, 1.35);
-      /* Email banana leans RIGHT toward the form. Sad uses the measured mild Z. */
-      var leanE = lean + 0.75 * bend;
-      var curve = clamp((Math.abs(leanE) - 0.4) / 0.4, 0, 1);
+      /* Drop banana bend while sad/shy so the body uses the measured Z / upright poses. */
+      var bend = (sad > 0.08 || shy > 0.08) ? 0 : clamp(S.bend.x, 0, 1.3);
+      /* Email banana ~43°: lean + sustained bend, quadratic curve. Do NOT mix bend into tau (that spiked the head). */
+      var leanE = lean + 0.85 * bend;
+      var curve = clamp((Math.abs(leanE) - 0.45) / 0.4, 0, 1);
       var leanF = Math.min(1, Math.abs(lean) / 0.3);
       var sadK = Math.min(sad, 1.1);
       var bn = Math.min(bend, 1);
-      var P = {
-        x0: 270 - 55 * bn, w: 220,
-        H: 477 * (1 - 0.04 * bn),
-        topR: 0,
-        /* slight right bias when sad so the silhouette stays a parallelogram, not a left slash */
-        dx: 160 * leanE + 28 * sadK,
-        c: curve,
-        m: -54 * sadK,
-        mt: -20 * sadK,
-        kk: sadK > 0.08 ? 0.42 : 0,
-        tau: (10 * sadK) * DEG
-      };
-      var B = { x0: 428 - 30 * bn, w: 135, H: 337 * lerp(1, 0.75, Math.min(sad, 1)), topR: 0, dx: 110 * (lean + 0.45 * bn) + 12 * sadK, c: curve * 0.6 + 0.2 * leanF, m: 0, tau: 0 };
-      var Y = { x0: 528 - 36 * bn, w: 155, H: 250, topR: 77.5, dx: 95 * (lean + 0.38 * bn) + 10 * sadK, c: clamp(0.5 * leanF + 0.35 * curve, 0, 1), m: 0, tau: 0 };
+      var P = { x0: 270 - 55 * bn, w: 220, H: 477 * (1 + 0.02 * bn), topR: 0, dx: 155 * leanE, c: curve, m: -54 * sadK, mt: -20 * sadK, kk: sadK > 0.08 ? 0.42 : 0, tau: (10 * sadK) * DEG };
+      var B = { x0: 428 - 28 * bn, w: 135, H: 337 * lerp(1, 0.75, Math.min(sad, 1)), topR: 0, dx: 105 * (lean + 0.45 * bend), c: curve * 0.6 + 0.2 * leanF, m: 0, tau: 0 };
+      var Y = { x0: 528 - 32 * bn, w: 155, H: 250, topR: 77.5, dx: 95 * (lean + 0.38 * bend), c: clamp(0.55 * leanF + 0.35 * curve, 0, 1), m: 0, tau: 0 };
       return { turn: turn, shy: shy, sad: sad, joy: joy, look: look, P: P, B: B, Y: Y };
     }
 
@@ -310,12 +288,12 @@
       } else {
         A = colAnchor(P, clamp(sFace - 0.01, 0, 1)); A.y = FLOOR - P.H + 45;
         pCenterX = A.x + (gx < 0 ? gx * 80 : gx * 4) + turn * 24;
-        /* Shy: face rides high so only the frown shows near the top edge (video). */
+        /* Shy: ride high so only the frown shows near the top (video). */
         pY = A.y + gy * 12 - shy * 28 + sadc * 6;
       }
       faceP.setAttribute('transform', 'translate(' + f(pCenterX) + ' ' + f(pY) + ') rotate(' + f(A.rot) + ')');
       var pxo = gx * 2.6 + S.sacX.x, pyo = gy * 2.6 + S.sacY.x;
-      /* Hide purple eyes when shy — squash open, no closed arcs (video is frown-only). */
+      /* Shy is frown-only — hide purple eyes. */
       pEyeL.set(-32, -13, pxo, pyo, (1 - blink.p) * (1 - shy), 0, 1); pEyeR.set(33, -13, pxo, pyo, (1 - blink.p) * (1 - shy), 0, 1);
       var frown = Math.max(sadc, shy), smile = joy;
       pMouth.setAttribute('transform', 'translate(0 14)'); pMouth.setAttribute('opacity', f((1 - turn) * (1 - frown) * (1 - smile)));
@@ -339,10 +317,7 @@
       faceB.setAttribute('transform', 'translate(' + f(bX) + ' ' + f(bY) + ') rotate(' + f(bAnch.rot) + ')');
       var bgx = lerp(gx, -0.6, sadc), bgy = lerp(gy, -0.9, sadc);
       var bpx = bgx * 4.6 + S.sacX.x * 1.2, bpy = bgy * 4.6 + S.sacY.x * 1.2;
-      /* Sad: duck first, then peek up (video ~1s later). */
-      var sadPeek = sadc > 0.4 ? clamp((Math.sin((clock / 1000) * 1.1) + 0.35) / 1.35, 0, 1) : 1;
-      var bLid = clamp(1 - sadPeek, 0, 0.92) * sadc;
-      bEyeL.set(-17.5, 0, bpx, bpy, 1 - blink.b, bLid, 1); bEyeR.set(17.5, 0, bpx, bpy, 1 - blink.b, bLid, 1);
+      bEyeL.set(-17.5, 0, bpx, bpy, 1 - blink.b, 0, 1); bEyeR.set(17.5, 0, bpx, bpy, 1 - blink.b, 0, 1);
 
       // ---- orange face ----
       L = g.look('O'); gx = L.x; gy = L.y;
@@ -354,8 +329,10 @@
       if (arriving) { oScale = Math.min(oa[2] / 183.5, oa[3] / 184); oX = oa[0] + 34.5 * oScale; oY = 612 - 67 * oScale; }
       faceO.setAttribute('transform', 'translate(' + f(oX) + ' ' + f(oY) + ') rotate(' + f(-14 * turn) + ') scale(' + f(oScale) + ')');
       var closed = Math.max(shy, joy * 0.95);
-      oEyeL.set(-43 * oSx, -7, 0, 0, 1 - blink.o, closed, 1);
-      oEyeR.set(43 * oSx, -7, 0, 0, 1 - blink.o, Math.max(closed, wink), 1);
+      /* Keep a thin squash during blink so the three orange dots don't vanish. */
+      var oOpen = Math.max(0.1, 1 - blink.o);
+      oEyeL.set(-43 * oSx, -7, 0, 0, oOpen, closed, 1);
+      oEyeR.set(43 * oSx, -7, 0, 0, oOpen, Math.max(closed, wink), 1);
       var smileOp = (1 - turn) * (1 - sadc) * (1 - shy);
       oSmile.setAttribute('opacity', f(smileOp)); oSmile.setAttribute('transform', 'translate(0 ' + f(2 + joy * 1) + ') scale(' + f(oSx * (1 + joy * 0.35)) + ' ' + f(1 + joy * 0.45) + ')');
       oDot.setAttribute('opacity', f(Math.max(turn, shy) * (1 - sadc))); oDot.setAttribute('transform', 'translate(0 ' + f(shy * 2) + ')');
@@ -373,13 +350,10 @@
       } else {
         var yAn = colAnchor(Y, (FLOOR - 420) / Y.H), lean = yAn.x - (Y.x0 + Y.w / 2);
         yx = 583 + lean + gx * 7; yy = yAn.y + gy * 4;
-        /* Horizontal beak that overhangs the body; shy flips left and sticks past the left rim. */
-        bang = shy > 0.5 ? 0 : (S.beak.x / DEG) * (S.flip.x < 0 ? -1 : 1) * (1 - turn * 0.85);
-        blen = shy > 0.5 ? 72 : lerp(97, 78, turn);
-        bstart = shy > 0.5 ? 12 : lerp(14, 8, turn);
+        bang = (S.beak.x / DEG) * (S.flip.x < 0 ? -1 : 1); blen = lerp(97, 52, turn); bstart = lerp(13.5, -10, turn);
         bpx0 = 596.5 + lean + gx * 5; bpy0 = 449 + gy * 3;
         beakG.setAttribute('transform', 'translate(' + f(bpx0) + ' ' + f(bpy0) + ') rotate(' + f(bang) + ') scale(' + f(S.flip.x) + ' 1)');
-        beak.setAttribute('d', 'M' + f(bstart) + ' 0H' + f(bstart + blen));
+        beak.setAttribute('d', 'M' + f(bstart * S.flip.x) + ' 0H' + f(bstart * S.flip.x + blen));   // the beak always starts just right of the eye and runs toward the gaze side (as in the video)
       }
       faceY.setAttribute('transform', '');
       yEye.setAttribute('cx', f(yx)); yEye.setAttribute('cy', f(yy));
@@ -392,16 +366,16 @@
       beakG2.setAttribute('transform', beakG.getAttribute('transform') || '');
       beak2.setAttribute('d', beak.getAttribute('d')); beak2.setAttribute('opacity', beak.getAttribute('opacity'));
       beakW2.setAttribute('d', wd); beakW2.setAttribute('opacity', f(sadc));
-      /* Clip beak behind black — except when shy, so the left-pointing beak can overhang past yellow. */
+      /* Clip beak behind black — open when shy so the left-pointing beak can overhang. */
       var bd = bodyB.getAttribute('d');
       if (shy > 0.45) {
         clipPathEl.setAttribute('d', 'M-3000 -3000H4000V4000H-3000Z');
         clipYel.setAttribute('d', 'M-3000 -3000H4000V4000H-3000Z');
       } else {
         clipPathEl.setAttribute('d', 'M-3000 -3000H4000V4000H-3000Z' + bd);
+        clipPathEl.setAttribute('transform', 'translate(0 ' + f(S.yB.x - S.yY.x) + ')');
         clipYel.setAttribute('d', bodyY.getAttribute('d'));
       }
-      clipPathEl.setAttribute('transform', 'translate(0 ' + f(S.yB.x - S.yY.x) + ')');
     }
 
     function targetsFromPointer() {
@@ -412,9 +386,8 @@
       var gx = lerp(lerp(S.gxY.x, 0.9, turn), -1, shy), gy = lerp(lerp(S.gyY.x, -0.15, turn), 0.55, shy);
       gx = lerp(gx, 0.5, sad);
       if (state.side === 1 && gx < -0.18) state.side = -1; else if (state.side === -1 && gx > 0.18) state.side = 1;
-      var a = Math.atan(0.18 * gy / Math.max(0.35, Math.abs(gx)));
-      a = clamp(a, -8 * DEG, 8 * DEG);
-      if (shy > 0.4) { state.side = -1; a = 0; }
+      var a = Math.atan(0.3 * gy / Math.max(0.35, Math.abs(gx)));
+      a = clamp(a, -14 * DEG, 14 * DEG);
       S.flip.t = state.side;
       S.beak.t = S.joy.x > 0.5 ? -22 * DEG : a;
     }
@@ -458,15 +431,14 @@
           setTimeout(function () { S[p[0]].v = -1000; }, p[1]);
         });
       },
-      surge: function () { if (reduced) return; S.bend.t = Math.max(S.bend.t, 1); S.bend.v += 2.2; },
+      surge: function () { if (reduced) return; S.bend.t = 1; setTimeout(function () { if (!state.sad && !state.shy) S.bend.t = 0; }, 420); },
       nudge: function (amt) { if (!reduced) S.lean.v += (amt == null ? 1.1 : amt); },
       jolt: function () { if (!reduced) { S.sad.v = 9; } },
       pose: function (name) { // test hook: snap to a named pose
         var p = { idle: {}, field: { field: true }, shy: { shy: true }, sad: { sad: true }, joy: { joy: true } }[name] || {};
         state.field = !!p.field; state.shy = !!p.shy; state.sad = !!p.sad; state.joy = !!p.joy;
-        if (name === 'field') { state.lean = 1; S.bend.t = 1.15; }
-        if (name === 'shy') { state.side = -1; S.flip.t = -1; S.beak.t = 0; }
-        if (name === 'sad') { state.lean = 0; S.bend.t = 0; }
+        if (name === 'field') { state.lean = 0.85; S.bend.t = 1; }
+        if (name === 'sad') S.bend.t = 0;
         applyTargets(); for (var k in S) S[k].snap(); arrT = 5000; draw();
       },
       state: state, springs: S
